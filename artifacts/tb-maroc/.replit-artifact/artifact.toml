@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Suivi TB Maroc"
+version = "1.0.0"
+id = "artifacts/tb-maroc"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 8081
+
+[services.development]
+run = "pnpm --filter @workspace/tb-maroc run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tb-maroc", "run", "build" ]
+publicDir = "artifacts/tb-maroc/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "8081"
+BASE_PATH = "/"

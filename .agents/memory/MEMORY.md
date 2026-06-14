@@ -1,0 +1,1 @@
+- [Replit workflow port detection](replit-port-detection.md) — artifact workflows only detect ports listed in .replit [[ports]]; use port 8081 for the main web app.

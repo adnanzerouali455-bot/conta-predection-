@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for TB Maroc - Tuberculosis epidemiological tracking
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: patients
+    description: TB patient case management
+  - name: stats
+    description: Analytics and statistics
+  - name: zones
+    description: Geographic zone risk analysis
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,224 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List all TB patient cases
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: statut
+          in: query
+          schema:
+            type: string
+        - name: type_tb
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Register a new TB patient case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "201":
+          description: Patient case created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "400":
+          description: Invalid input
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get a single patient case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Patient details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Patient not found
+    patch:
+      operationId: updatePatient
+      tags: [patients]
+      summary: Update a patient case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientUpdate"
+      responses:
+        "200":
+          description: Updated patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Patient not found
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      summary: Delete a patient case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Patient not found
+
+  /stats/summary:
+    get:
+      operationId: getStatsSummary
+      tags: [stats]
+      summary: Get global statistics summary
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummary"
+
+  /stats/monthly:
+    get:
+      operationId: getMonthlyStats
+      tags: [stats]
+      summary: Get monthly case counts for the last 12 months
+      responses:
+        "200":
+          description: Monthly stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyStat"
+
+  /stats/by-region:
+    get:
+      operationId: getStatsByRegion
+      tags: [stats]
+      summary: Get case counts and risk scores grouped by region
+      responses:
+        "200":
+          description: Stats per region
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegionStat"
+
+  /stats/by-type:
+    get:
+      operationId: getStatsByType
+      tags: [stats]
+      summary: Get case breakdown by tuberculosis type
+      responses:
+        "200":
+          description: Stats per TB type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TypeStat"
+
+  /zones/risk:
+    get:
+      operationId: getZoneRisks
+      tags: [zones]
+      summary: Get all geographic zones with calculated risk scores
+      responses:
+        "200":
+          description: Zone risk data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ZoneRisk"
+
+  /zones/predictions:
+    get:
+      operationId: getZonePredictions
+      tags: [zones]
+      summary: Get AI predictions of high-risk zones for next 3 months
+      responses:
+        "200":
+          description: Predicted risk zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ZonePrediction"
+
+  /patients/export/csv:
+    get:
+      operationId: exportPatientsCsv
+      tags: [patients]
+      summary: Export all patient cases as CSV
+      responses:
+        "200":
+          description: CSV file content
+          content:
+            text/csv:
+              schema:
+                type: string
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +259,280 @@ components:
       required:
         - status
 
+    Patient:
+      type: object
+      required:
+        - id
+        - identifiant
+        - age
+        - sexe
+        - date_diagnostic
+        - type_tb
+        - statut_traitement
+        - region
+        - province
+        - latitude
+        - longitude
+        - niveau_socio_economique
+        - densite_population
+        - contact_cas_connu
+        - centre_sante
+        - created_at
+      properties:
+        id:
+          type: integer
+        identifiant:
+          type: string
+          description: Anonymized patient ID e.g. TB-2026-0001
+        age:
+          type: integer
+        sexe:
+          type: string
+          enum: [Homme, Femme]
+        date_diagnostic:
+          type: string
+          format: date
+        type_tb:
+          type: string
+          enum: [Pulmonaire, Extra-pulmonaire, Multirésistante]
+        statut_traitement:
+          type: string
+          enum: [Nouveau cas, En traitement, Guéri, Abandon]
+        region:
+          type: string
+        province:
+          type: string
+        commune:
+          type: ["string", "null"]
+        latitude:
+          type: number
+        longitude:
+          type: number
+        niveau_socio_economique:
+          type: string
+          enum: [Faible, Moyen, Élevé]
+        densite_population:
+          type: string
+          enum: [Faible, Moyenne, Élevée]
+        contact_cas_connu:
+          type: boolean
+        centre_sante:
+          type: string
+        notes_medicales:
+          type: ["string", "null"]
+        created_at:
+          type: string
+          format: date-time
+
+    PatientInput:
+      type: object
+      required:
+        - age
+        - sexe
+        - date_diagnostic
+        - type_tb
+        - statut_traitement
+        - region
+        - province
+        - latitude
+        - longitude
+        - niveau_socio_economique
+        - densite_population
+        - contact_cas_connu
+        - centre_sante
+      properties:
+        age:
+          type: integer
+          minimum: 0
+          maximum: 120
+        sexe:
+          type: string
+          enum: [Homme, Femme]
+        date_diagnostic:
+          type: string
+          format: date
+        type_tb:
+          type: string
+          enum: [Pulmonaire, Extra-pulmonaire, Multirésistante]
+        statut_traitement:
+          type: string
+          enum: [Nouveau cas, En traitement, Guéri, Abandon]
+        region:
+          type: string
+        province:
+          type: string
+        commune:
+          type: string
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        niveau_socio_economique:
+          type: string
+          enum: [Faible, Moyen, Élevé]
+        densite_population:
+          type: string
+          enum: [Faible, Moyenne, Élevée]
+        contact_cas_connu:
+          type: boolean
+        centre_sante:
+          type: string
+        notes_medicales:
+          type: string
+
+    PatientUpdate:
+      type: object
+      properties:
+        statut_traitement:
+          type: string
+          enum: [Nouveau cas, En traitement, Guéri, Abandon]
+        notes_medicales:
+          type: string
+        centre_sante:
+          type: string
+
+    StatsSummary:
+      type: object
+      required:
+        - total_cas
+        - nouveaux_cas_mois
+        - taux_guerison
+        - cas_actifs
+        - cas_abandons
+        - cas_multiresistants
+      properties:
+        total_cas:
+          type: integer
+        nouveaux_cas_mois:
+          type: integer
+        taux_guerison:
+          type: number
+          description: Percentage 0-100
+        cas_actifs:
+          type: integer
+        cas_abandons:
+          type: integer
+        cas_multiresistants:
+          type: integer
+
+    MonthlyStat:
+      type: object
+      required:
+        - mois
+        - annee
+        - count
+      properties:
+        mois:
+          type: integer
+        annee:
+          type: integer
+        count:
+          type: integer
+        label:
+          type: string
+
+    RegionStat:
+      type: object
+      required:
+        - region
+        - count
+        - score_risque
+        - niveau_risque
+      properties:
+        region:
+          type: string
+        count:
+          type: integer
+        score_risque:
+          type: number
+        niveau_risque:
+          type: string
+          enum: [Faible, Modéré, Élevé, Critique]
+
+    TypeStat:
+      type: object
+      required:
+        - type_tb
+        - count
+        - percentage
+      properties:
+        type_tb:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+
+    ZoneRisk:
+      type: object
+      required:
+        - id
+        - nom
+        - region
+        - latitude
+        - longitude
+        - count
+        - score_risque
+        - niveau_risque
+        - recommandation
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        region:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        count:
+          type: integer
+        score_risque:
+          type: number
+        niveau_risque:
+          type: string
+          enum: [Faible, Modéré, Élevé, Critique]
+        recommandation:
+          type: string
+        evolution_6mois:
+          type: array
+          items:
+            type: integer
+
+    ZonePrediction:
+      type: object
+      required:
+        - id
+        - nom
+        - region
+        - latitude
+        - longitude
+        - score_probabilite
+        - facteurs
+        - priorite
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        region:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        score_probabilite:
+          type: number
+          description: 0-100 probability score
+        facteurs:
+          type: array
+          items:
+            type: string
+        priorite:
+          type: string
+          enum: [Haute, Moyenne, Basse]

@@ -1,0 +1,87 @@
+Crée une application web complète pour le suivi épidémiologique de la 
+tuberculose au Maroc, destinée au personnel médical (médecins, infirmiers, 
+délégations sanitaires).
+
+CONTEXTE
+Application interne pour centres de santé marocains permettant d'enregistrer 
+les nouveaux cas de tuberculose et de visualiser leur répartition géographique 
+sur une carte interactive, avec détection automatique des zones à risque.
+
+PAGE 1 — FORMULAIRE DE SAISIE PATIENT
+Créer un formulaire avec les champs suivants :
+- Identifiant patient (anonymisé, généré automatiquement type "TB-2026-0001")
+- Âge
+- Sexe (Homme/Femme)
+- Date de diagnostic
+- Type de tuberculose (Pulmonaire / Extra-pulmonaire / Multirésistante)
+- Statut du traitement (Nouveau cas / En traitement / Guéri / Abandon)
+- Région (liste déroulante des 12 régions du Maroc)
+- Province / Préfecture (liste déroulante dépendante de la région choisie)
+- Commune / Quartier (champ texte libre)
+- Coordonnées GPS (latitude/longitude — saisie manuelle ou via carte cliquable)
+- Niveau socio-économique estimé (Faible / Moyen / Élevé)
+- Densité de population de la zone (Faible / Moyenne / Élevée)
+- Contact avec un cas connu (Oui/Non)
+- Centre de santé déclarant (texte)
+- Notes médicales (zone de texte)
+
+Bouton "Enregistrer le cas" qui ajoute le patient à la base de données 
+et affiche une confirmation.
+
+PAGE 2 — CARTE INTERACTIVE (CARTOGRAPHIE DES CAS)
+Afficher une carte du Maroc avec :
+- Un marqueur pour chaque cas enregistré, positionné selon ses coordonnées GPS
+- Des cercles de chaleur (heatmap) montrant la densité de cas par zone — 
+  plus la zone a de cas, plus le cercle est grand et rouge
+- Code couleur des cercles selon le niveau de risque calculé :
+  * Vert : zone à faible risque (peu de cas, densité faible)
+  * Jaune : zone à risque modéré
+  * Orange : zone à risque élevé
+  * Rouge : zone à risque critique (cluster détecté)
+- Au clic sur un cercle/zone, afficher un panneau latéral avec :
+  * Nombre total de cas dans la zone
+  * Évolution sur les 6 derniers mois (mini graphique)
+  * Répartition par type de tuberculose
+  * Score de risque calculé (formule : nombre de cas × densité population × 
+    facteur socio-économique)
+  * Recommandation automatique générée par l'IA (ex: "Zone à surveiller — 
+    organiser une campagne de dépistage dans un rayon de 2km")
+
+PAGE 3 — TABLEAU DE BORD ANALYTIQUE
+- Statistiques globales : total de cas, nouveaux cas ce mois, taux de guérison
+- Graphique d'évolution temporelle des cas (courbe sur 12 mois)
+- Top 5 des zones à risque avec leur score
+- Tableau filtrable de tous les cas enregistrés (recherche par région, 
+  statut, date)
+- Bouton d'export des données en CSV pour les autorités sanitaires
+
+PAGE 4 — PRÉDICTION IA (ZONES FUTURES À RISQUE)
+- Carte montrant les zones où l'IA prédit une augmentation probable de cas 
+  dans les 3 prochains mois, basée sur :
+  * Tendance historique des cas dans la zone
+  * Densité de population
+  * Niveau socio-économique
+  * Proximité avec des clusters actifs
+- Cercles en pointillés pour distinguer "prédiction" de "cas confirmé"
+- Liste des zones prioritaires pour intervention préventive, classées par 
+  score de probabilité
+
+DESIGN
+- Interface professionnelle, sobre, adaptée à un usage médical/administratif
+- Couleurs : bleu/blanc dominant (confiance médicale), avec le code couleur 
+  rouge/orange/jaune/vert réservé uniquement aux niveaux de risque
+- Sidebar de navigation fixe avec icônes (Saisie / Carte / Tableau de bord / 
+  Prédictions)
+- Responsive (utilisable sur tablette pour le personnel de terrain)
+- Champs de formulaire validés (âge numérique, GPS au format correct, 
+  champs obligatoires marqués)
+
+DONNÉES
+Utiliser des données fictives réalistes pour la démo : 30-40 cas répartis 
+principalement dans les régions Casablanca-Settat, Tanger-Tétouan-Al Hoceima, 
+et Rabat-Salé-Kénitra, avec un cluster visible dans un quartier de Casablanca 
+pour démontrer la détection de zone à risque.
+
+CONFIDENTIALITÉ
+Ajouter un bandeau en en-tête : "Données anonymisées — usage médical 
+restreint — Programme National de Lutte Antituberculeuse"
